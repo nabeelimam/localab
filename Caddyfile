@@ -2,6 +2,8 @@
     admin off
     auto_https disable_redirects
     skip_install_trust
+    # IP-literal HTTPS clients omit the TLS server name.
+    default_sni {$LAB_EDGE_NAME}
 }
 
 https://{$LAB_EDGE_NAME} {

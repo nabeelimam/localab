@@ -22,11 +22,22 @@ jobs:
           docker compose --profile smoke up --build --wait
       - name: Verify diagnostic round-trip
         run: python3 -m tools.smoke
+      - name: Verify HTTPS by IP
+        env:
+          LAB_EDGE_NAME: 127.0.0.1
+        run: |
+          docker compose -f compose.yaml -f compose.edge.yaml up -d edge
+          for attempt in {1..10}; do
+            docker compose -f compose.yaml -f compose.edge.yaml cp edge:/data/caddy/pki/authorities/local/root.crt ./lab-ca.crt && break
+            sleep 1
+          done
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 1 --max-time 5 \
+            --cacert ./lab-ca.crt https://127.0.0.1:8443/healthz
       - name: Report service state on failure
         if: failure()
         run: |
-          docker compose --profile smoke ps --all
-          docker compose --profile smoke logs --no-color --tail=80
+          docker compose -f compose.yaml -f compose.edge.yaml --profile smoke ps --all
+          docker compose -f compose.yaml -f compose.edge.yaml --profile smoke logs --no-color --tail=80
       - name: Stop test containers
         if: always()
-        run: docker compose --profile smoke down
+        run: docker compose -f compose.yaml -f compose.edge.yaml --profile smoke down
