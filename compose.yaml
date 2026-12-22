@@ -6,6 +6,8 @@ x-python: &python
   image: local-ai-lab/runtime:local
   restart: unless-stopped
   cap_drop: [ALL]
+  # Read host-owned credentials from the service's read-only mounts.
+  cap_add: [DAC_OVERRIDE]
   security_opt: [no-new-privileges:true]
   read_only: true
 

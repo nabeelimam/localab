@@ -22,6 +22,11 @@ jobs:
           docker compose --profile smoke up --build --wait
       - name: Verify diagnostic round-trip
         run: python3 -m tools.smoke
+      - name: Report service state on failure
+        if: failure()
+        run: |
+          docker compose --profile smoke ps --all
+          docker compose --profile smoke logs --no-color --tail=80
       - name: Stop test containers
         if: always()
         run: docker compose --profile smoke down
