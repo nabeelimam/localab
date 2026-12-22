@@ -1,0 +1,19 @@
+services:
+  edge:
+    image: ${LAB_CADDY_IMAGE:-caddy:2-alpine}
+    restart: unless-stopped
+    depends_on:
+      controller:
+        condition: service_healthy
+    ports:
+      - "${LAB_EDGE_BIND:-127.0.0.1}:${LAB_EDGE_PORT:-8443}:443"
+    environment:
+      LAB_EDGE_NAME: ${LAB_EDGE_NAME:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ca-data:/data
+      - ca-config:/config
+
+volumes:
+  ca-data:
+  ca-config:

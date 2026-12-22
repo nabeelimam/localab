@@ -1,0 +1,9 @@
+[Interface]
+Address = 10.42.0.2/32
+PrivateKey = <PEER_PRIVATE_KEY>
+
+[Peer]
+PublicKey = <CONTROLLER_PUBLIC_KEY>
+AllowedIPs = 10.42.0.1/32
+Endpoint = <YOUR_REACHABLE_VPN_HOST>:51820
+PersistentKeepalive = 25

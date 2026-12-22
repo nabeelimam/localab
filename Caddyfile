@@ -1,0 +1,10 @@
+{
+    admin off
+    auto_https disable_redirects
+    skip_install_trust
+}
+
+https://{$LAB_EDGE_NAME} {
+    tls internal
+    reverse_proxy controller:8080
+}

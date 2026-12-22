@@ -1,0 +1,59 @@
+services:
+  model:
+    image: ${LAB_LLAMA_IMAGE:-ghcr.io/ggml-org/llama.cpp:server}
+    restart: unless-stopped
+    networks: [inference]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - ${LAB_MODELS_DIR:-./models}:/models:ro
+    command:
+      - --model
+      - /models/${LAB_GGUF:-model.gguf}
+      - --alias
+      - "${LAB_MODEL_ALIAS:-reason}"
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --ctx-size
+      - "${LAB_CONTEXT:-4096}"
+      - --parallel
+      - "1"
+      - --jinja
+      - --no-webui
+
+  worker:
+    networks: [default, inference]
+    build:
+      context: .
+      args:
+        PYTHON_IMAGE: ${LAB_PYTHON_IMAGE:-python:3.12-slim}
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    depends_on:
+      model:
+        condition: service_started
+    command:
+      - lab.worker
+      - --node
+      - "${LAB_NODE_ID:-laptop}"
+      - --token-file
+      - /run/lab/node.token
+      - --controller
+      - "${LAB_CONTROLLER_URL:-https://lab.home.arpa:8443}"
+      - --ca-file
+      - /run/lab/ca.crt
+      - --backend
+      - http://model:8080/v1
+      - --model
+      - "${LAB_MODEL_ALIAS:-reason}"
+    volumes:
+      - ${LAB_NODE_TOKEN_FILE:-./node.token}:/run/lab/node.token:ro
+      - ${LAB_CA_FILE:-./lab-ca.crt}:/run/lab/ca.crt:ro
+
+networks:
+  inference:
+    internal: true

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172222">
+  <title>Local AI Lab</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Local AI Lab</h1>
+    <button id="signout" class="secondary" hidden>Lock</button>
+  </header>
+  <main>
+    <section id="login" class="panel login" aria-labelledby="login-title">
+      <h2 id="login-title">Unlock the lab</h2>
+      <form id="unlock">
+        <label for="token">Operator token</label>
+        <input id="token" type="password" autocomplete="off" autocapitalize="none" required>
+        <button type="submit">Unlock</button>
+      </form>
+    </section>
+    <p id="notice" class="notice" role="status"></p>
+    <div id="app" hidden>
+      <div class="columns">
+        <section class="panel" aria-labelledby="prompt-title">
+          <h2 id="prompt-title">New prompt</h2>
+          <form id="submit-job">
+            <label for="profile">Model profile</label>
+            <select id="profile">
+              <option value="auto">First available</option>
+              <option value="fast">Fast</option>
+              <option value="reason">Reasoning</option>
+              <option value="cpu">CPU</option>
+              <option value="diagnostic">Diagnostic</option>
+            </select>
+            <label for="prompt">Prompt</label>
+            <textarea id="prompt" rows="6" maxlength="16000" required></textarea>
+            <button type="submit">Queue prompt</button>
+          </form>
+        </section>
+        <section class="panel" aria-labelledby="workers-title">
+          <h2 id="workers-title">Workers</h2>
+          <ul id="workers" class="rows"></ul>
+        </section>
+      </div>
+      <section class="panel" aria-labelledby="queue-title">
+        <h2 id="queue-title">Recent jobs</h2>
+        <ul id="jobs" class="rows"></ul>
+      </section>
+      <section id="detail" class="panel" aria-labelledby="detail-title" hidden>
+        <div class="section-heading">
+          <h2 id="detail-title">Job details</h2>
+          <button id="close-detail" class="secondary">Close</button>
+        </div>
+        <p id="job-meta" class="meta"></p>
+        <h3>Prompt</h3>
+        <p id="job-prompt" class="output"></p>
+        <h3>Result</h3>
+        <pre id="job-result" class="output"></pre>
+        <button id="job-action" class="secondary" hidden></button>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,117 @@
+x-python: &python
+  build:
+    context: .
+    args:
+      PYTHON_IMAGE: ${LAB_PYTHON_IMAGE:-python:3.12-slim}
+  image: local-ai-lab/runtime:local
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  read_only: true
+
+services:
+  controller:
+    <<: *python
+    command:
+      - lab.controller
+      - --bind
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --monitor-bind
+      - 0.0.0.0
+      - --monitor-port
+      - "8081"
+      - --database
+      - /data/lab.sqlite3
+      - --operator-file
+      - /secrets/operator.token
+      - --inventory
+      - /secrets/workers.json
+    ports:
+      - "127.0.0.1:${LAB_HTTP_PORT:-8787}:8080"
+      - "${LAB_STATUS_BIND:-127.0.0.1}:${LAB_STATUS_PORT:-8788}:8081"
+    volumes:
+      - state:/data
+      - ./secrets/controller:/secrets:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/healthz', timeout=3).close()"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+
+  smoke:
+    <<: *python
+    profiles: [smoke]
+    depends_on:
+      controller:
+        condition: service_healthy
+    command:
+      - lab.worker
+      - --node
+      - smoke
+      - --token-file
+      - /run/lab/node.token
+      - --controller
+      - http://controller:8080
+      - --allow-http
+      - --diagnostic
+    volumes:
+      - ./secrets/workers/smoke.token:/run/lab/node.token:ro
+
+  model:
+    image: ${LAB_LLAMA_IMAGE:-ghcr.io/ggml-org/llama.cpp:server}
+    profiles: [inference]
+    networks: [inference]
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - ${LAB_MODELS_DIR:-./models}:/models:ro
+    command:
+      - --model
+      - /models/${LAB_GGUF:-model.gguf}
+      - --alias
+      - ${LAB_MODEL_ALIAS:-fast}
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --ctx-size
+      - "${LAB_CONTEXT:-4096}"
+      - --parallel
+      - "1"
+      - --jinja
+      - --no-webui
+
+  worker:
+    <<: *python
+    profiles: [inference]
+    networks: [default, inference]
+    depends_on:
+      controller:
+        condition: service_healthy
+      model:
+        condition: service_started
+    command:
+      - lab.worker
+      - --node
+      - desktop
+      - --token-file
+      - /run/lab/node.token
+      - --controller
+      - http://controller:8080
+      - --allow-http
+      - --backend
+      - http://model:8080/v1
+      - --model
+      - ${LAB_MODEL_ALIAS:-fast}
+    volumes:
+      - ./secrets/workers/desktop.token:/run/lab/node.token:ro
+
+volumes:
+  state:
+
+networks:
+  inference:
+    internal: true

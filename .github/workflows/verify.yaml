@@ -1,0 +1,27 @@
+name: Verify lab
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Run application tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Validate Compose manifests
+        run: |
+          docker compose -f compose.yaml -f compose.edge.yaml -f compose.gpu.yaml --profile inference config --quiet
+          docker compose -f compose.node.yaml -f compose.gpu.yaml config --quiet
+      - name: Launch the lab
+        run: |
+          python3 -m lab.setup init
+          docker compose --profile smoke up --build --wait
+      - name: Verify diagnostic round-trip
+        run: python3 -m tools.smoke
+      - name: Stop test containers
+        if: always()
+        run: docker compose --profile smoke down

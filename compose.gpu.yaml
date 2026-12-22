@@ -1,0 +1,6 @@
+services:
+  model:
+    image: ${LAB_LLAMA_GPU_IMAGE:-ghcr.io/ggml-org/llama.cpp:server-cuda}
+    gpus: all
+    environment:
+      LLAMA_ARG_N_GPU_LAYERS: "${LAB_GPU_LAYERS:-99}"

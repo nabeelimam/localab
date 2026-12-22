@@ -1,0 +1,11 @@
+.git
+.github
+.env*
+secrets/
+data/
+models/
+backup/
+*.sqlite3*
+**/__pycache__/
+node.token
+**/*.token

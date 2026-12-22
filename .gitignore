@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+secrets/
+data/
+models/
+backup/
+lab-ca.crt
+node.token
+__pycache__/
+*.py[cod]
+*.sqlite3*
+benchmark-results.json
+*.token
+deploy/wireguard/*.conf
